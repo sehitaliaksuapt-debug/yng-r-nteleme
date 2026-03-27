@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hizmet PLUS – Apartman Paneli</title>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --primary: #1a6fc4;
+    --primary-light: #e8f1fb;
+    --primary-dark: #125099;
+    --accent: #f0a500;
+    --success: #22c55e;
+    --warning: #f59e0b;
+    --danger: #ef4444;
+    --white: #ffffff;
+    --gray-50: #f8fafc;
+    --gray-100: #f1f5f9;
+    --gray-200: #e2e8f0;
+    --gray-300: #cbd5e1;
+    --gray-400: #94a3b8;
+    --gray-500: #64748b;
+    --gray-600: #475569;
+    --gray-700: #334155;
+    --gray-800: #1e293b;
+    --shadow-sm: 0 1px 3px rgba(0,0,0,0.07);
+    --shadow: 0 4px 20px rgba(0,0,0,0.09);
+    --shadow-lg: 0 8px 40px rgba(0,0,0,0.13);
+    --radius: 16px;
+    --radius-sm: 10px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Open Sans', sans-serif; background: var(--gray-50); color: var(--gray-800); min-height: 100vh; }
+
+  /* ===== LOGIN ===== */
+  #loginScreen {
+    display: flex; align-items: center; justify-content: center;
+    min-height: 100vh; position: relative; overflow: hidden;
+    background: linear-gradient(145deg, #f0f7ff 0%, #ffffff 50%, #fffbf0 100%);
+  }
+  .login-bg-circle {
+    position: absolute; border-radius: 50%; opacity: 0.06;
+    background: var(--primary);
+  }
+  .lbc1 { width: 500px; height: 500px; top: -100px; right: -100px; }
+  .lbc2 { width: 300px; height: 300px; bottom: -80px; left: -80px; background: var(--accent); }
+  .lbc3 { width: 200px; height: 200px; top: 50%; left: 10%; }
+
+  .login-container { position: relative; z-index: 1; text-align: center; }
+  .login-brand { margin-bottom: 40px; }
+  .brand-logo {
+    display: inline-flex; align-items: center; gap: 12px;
+    background: var(--white); border-radius: 20px; padding: 16px 28px;
+    box-shadow: var(--shadow);
+  }
+  .brand-icon {
+    width: 52px; height: 52px; background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+    border-radius: 14px; display: flex; align-items: center; justify-content: center;
+    font-size: 1.5rem; color: #fff; box-shadow: 0 4px 12px rgba(26,111,196,0.35);
+  }
+  .brand-text .hp { font-size: 1.6rem; font-weight: 800; color: var(--primary); display: block; line-height: 1; }
+  .brand-text .plus { color: var(--accent); }
+  .brand-text .tagline { font-size: 0.72rem; color: var(--gray-400); font-weight: 400; letter-spacing: 0.5px; }
+
+  .login-card {
+    background: var(--white); border-radius: 24px; box-shadow: var(--shadow-lg);
+    padding: 44px 40px; width: 400px; max-width: 95vw;
+    border: 1px solid rgba(26,111,196,0.08);
+  }
+  .login-card h2 { font-size: 1.3rem; font-weight: 700; color: var(--gray-800); margin-bottom: 6px; }
+  .login-card p { color: var(--gray-500); font-size: 0.85rem; margin-bottom: 28px; }
+  .field-group { text-align: left; margin-bottom: 18px; }
+  .field-label { font-size: 0.78rem; font-weight: 700; color: var(--gray-600); letter-spacing: 0.3px; margin-bottom: 7px; display: block; }
+  .field-input {
+    width: 100%; padding: 13px 16px; border: 1.5px solid var(--gray-200);
+    border-radius: var(--radius-sm); font-family: 'Open Sans', sans-serif;
+    font-size: 0.95rem; outline: none; transition: all 0.2s; background: var(--gray-50);
+    color: var(--gray-800);
+  }
+  .field-input:focus { border-color: var(--primary); background: #fff; box-shadow: 0 0 0 3px rgba(26,111,196,0.1); }
+  .login-btn {
+    width: 100%; padding: 14px; background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+    color: #fff; border: none; border-radius: var(--radius-sm);
+    font-family: 'Open Sans', sans-serif; font-size: 1rem; font-weight: 700;
+    cursor: pointer; transition: all 0.2s; box-shadow: 0 4px 12px rgba(26,111,196,0.3);
+  }
+  .login-btn:hover { transform: translateY(-1px); box-shadow: 0 6px 18px rgba(26,111,196,0.4); }
+  .login-btn:active { transform: translateY(0); }
+  .login-err { color: var(--danger); font-size: 0.82rem; margin-top: 10px; text-align: center; }
+  .login-footer { margin-top: 24px; font-size: 0.78rem; color: var(--gray-400); }
+  .login-footer a { color: var(--primary); text-decoration: none; }
+
+  /* ===== HEADER ===== */
+  #panelApp { display: none; }
+  .top-header {
+    background: var(--white); border-bottom: 1px solid var(--gray-200);
+    padding: 0 32px; height: 64px; display: flex; align-items: center;
+    justify-content: space-between; position: sticky; top: 0; z-index: 50;
+    box-shadow: var(--shadow-sm);
+  }
+  .header-brand { display: flex; align-items: center; gap: 12px; }
+  .hb-icon {
+    width: 38px; height: 38px; background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+    border-radius: 10px; display: flex; align-items: center; justify-content: center;
+    font-size: 1.1rem; color: #fff;
+  }
+  .hb-text .hp { font-size: 1.1rem; font-weight: 800; color: var(--primary); }
+  .hb-text .plus { color: var(--accent); }
+  .hb-text .apt { font-size: 0.75rem; color: var(--gray-400); display: block; }
+  .header-right { display: flex; align-items: center; gap: 16px; }
+  .header-tel { font-size: 0.78rem; color: var(--gray-500); }
+  .exit-btn {
+    padding: 7px 14px; background: none; border: 1.5px solid var(--gray-200);
+    border-radius: 8px; font-family: 'Open Sans', sans-serif; font-size: 0.78rem;
+    color: var(--gray-500); cursor: pointer; transition: all 0.2s;
+  }
+  .exit-btn:hover { border-color: var(--danger); color: var(--danger); }
+
+  /* ===== NAV TABS ===== */
+  .nav-tabs {
+    background: var(--white); border-bottom: 1px solid var(--gray-200);
+    padding: 0 32px; display: flex; gap: 0; overflow-x: auto;
+  }
+  .ntab {
+    padding: 14px 20px; cursor: pointer; font-size: 0.86rem; font-weight: 600;
+    color: var(--gray-500); border-bottom: 2.5px solid transparent; white-space: nowrap;
+    transition: all 0.18s; margin-bottom: -1px;
+  }
+  .ntab:hover { color: var(--primary); }
+  .ntab.active { color: var(--primary); border-bottom-color: var(--primary); }
+
+  /* ===== MAIN ===== */
+  .panel-content { padding: 32px; max-width: 1100px; margin: 0 auto; }
+  .pane { display: none; }
+  .pane.active { display: block; }
+
+  /* CARDS */
+  .card {
+    background: var(--white); border-radius: var(--radius); border: 1px solid var(--gray-200);
+    padding: 24px; margin-bottom: 20px; box-shadow: var(--shadow-sm);
+  }
+  .card-title {
+    font-size: 1rem; font-weight: 700; color: var(--gray-700);
+    margin-bottom: 18px; display: flex; align-items: center; gap: 8px;
+  }
+  .card-title .cticon { color: var(--primary); }
+
+  /* STAT GRID */
+  .stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px,1fr)); gap: 16px; margin-bottom: 24px; }
+  .stat-card {
+    background: var(--white); border-radius: var(--radius-sm); padding: 20px;
+    border: 1px solid var(--gray-200); text-align: center; box-shadow: var(--shadow-sm);
+    transition: box-shadow 0.2s;
+  }
+  .stat-card:hover { box-shadow: var(--shadow); }
+  .stat-val { font-size: 1.8rem; font-weight: 800; margin-bottom: 4px; }
+  .stat-lbl { font-size: 0.75rem; color: var(--gray-500); font-weight: 500; }
+
+  /* BADGES */
+  .badge {
+    display: inline-block; padding: 3px 10px; border-radius: 20px;
+    font-size: 0.72rem; font-weight: 700;
+  }
+  .badge-success { background: #dcfce7; color: #16a34a; }
+  .badge-warning { background: #fef3c7; color: #d97706; }
+  .badge-danger { background: #fee2e2; color: #dc2626; }
+  .badge-blue { background: var(--primary-light); color: var(--primary); }
+
+  /* TABLES */
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+  th { background: var(--gray-50); color: var(--gray-600); font-weight: 600; padding: 10px 12px; text-align: left; border-bottom: 1.5px solid var(--gray-200); }
+  td { padding: 10px 12px; border-bottom: 1px solid var(--gray-100); vertical-align: middle; }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: var(--gray-50); }
+
+  /* BORÇ KARTLARI */
+  .borc-grid { display: grid; grid-template-columns: repeat(auto-fill,minmax(200px,1fr)); gap: 12px; margin-bottom: 16px; }
+  .borc-card {
+    border-radius: var(--radius-sm); padding: 16px; border: 1.5px solid var(--gray-200);
+    background: var(--white); text-align: center; transition: box-shadow 0.2s;
+  }
+  .borc-card:hover { box-shadow: var(--shadow); }
+  .borc-card .daire { font-size: 1.1rem; font-weight: 800; color: var(--primary); margin-bottom: 4px; }
+  .borc-card .kisi { font-size: 0.78rem; color: var(--gray-500); margin-bottom: 8px; }
+  .borc-card.odendi { border-color: #bbf7d0; background: #f0fdf4; }
+  .borc-card.gecikti { border-color: #fecaca; background: #fff5f5; }
+  .borc-card.bekliyor { border-color: #fde68a; background: #fffdf0; }
+
+  /* GİDER DETAY */
+  .gider-item {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 12px 0; border-bottom: 1px solid var(--gray-100);
+  }
+  .gider-item:last-child { border-bottom: none; }
+  .gider-left { flex: 1; }
+  .gider-ad { font-weight: 600; font-size: 0.88rem; }
+  .gider-meta { font-size: 0.75rem; color: var(--gray-400); margin-top: 2px; }
+  .gider-right { display: flex; align-items: center; gap: 10px; }
+  .gider-tutar { font-weight: 700; font-size: 0.95rem; color: var(--gray-700); }
+
+  /* DUYURU */
+  .duyuru-item {
+    padding: 16px; border-left: 4px solid var(--primary); background: var(--primary-light);
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0; margin-bottom: 12px;
+  }
+  .duyuru-baslik { font-weight: 700; color: var(--gray-800); margin-bottom: 4px; }
+  .duyuru-tarih { font-size: 0.75rem; color: var(--gray-400); margin-bottom: 8px; }
+  .duyuru-metin { font-size: 0.85rem; color: var(--gray-600); white-space: pre-wrap; }
+
+  /* BİLANÇO / KARAR */
+  .belge-item {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 14px 0; border-bottom: 1px solid var(--gray-100);
+  }
+  .belge-item:last-child { border-bottom: none; }
+  .belge-left .btitle { font-weight: 600; }
+  .belge-left .bmeta { font-size: 0.77rem; color: var(--gray-400); margin-top: 2px; }
+
+  /* SHOW MORE */
+  .show-more-btn {
+    width: 100%; padding: 10px; background: var(--primary-light); color: var(--primary);
+    border: 1.5px solid rgba(26,111,196,0.2); border-radius: var(--radius-sm);
+    font-family: 'Open Sans', sans-serif; font-size: 0.85rem; font-weight: 700;
+    cursor: pointer; transition: all 0.2s; margin-top: 8px;
+  }
+  .show-more-btn:hover { background: var(--primary); color: #fff; }
+
+  /* LOADING */
+  .loading {
+    text-align: center; padding: 60px 20px; color: var(--gray-400);
+  }
+  .spinner {
+    width: 40px; height: 40px; border: 3px solid var(--gray-200);
+    border-top-color: var(--primary); border-radius: 50%;
+    animation: spin 0.8s linear infinite; margin: 0 auto 16px;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* EMPTY */
+  .empty { text-align: center; padding: 40px; color: var(--gray-400); font-size: 0.88rem; }
+
+  /* DRIVE BUTTON */
+  .drive-btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 7px 14px; background: var(--primary); color: #fff;
+    border-radius: 8px; font-size: 0.78rem; font-weight: 700;
+    text-decoration: none; transition: background 0.2s;
+  }
+  .drive-btn:hover { background: var(--primary-dark); }
+  .drive-btn-outline {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 7px 14px; background: none; color: var(--primary);
+    border: 1.5px solid var(--primary); border-radius: 8px;
+    font-size: 0.78rem; font-weight: 700; text-decoration: none; transition: all 0.2s;
+  }
+  .drive-btn-outline:hover { background: var(--primary); color: #fff; }
+
+  @media (max-width: 600px) {
+    .panel-content { padding: 16px; }
+    .top-header { padding: 0 16px; }
+    .nav-tabs { padding: 0 16px; }
+    .header-tel { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- LOGIN SCREEN -->
+<div id="loginScreen">
+  <div class="login-bg-circle lbc1"></div>
+  <div class="login-bg-circle lbc2"></div>
+  <div class="login-bg-circle lbc3"></div>
+
+  <div class="login-container">
+    <div class="login-brand">
+      <div class="brand-logo">
+        <div class="brand-icon">🏢</div>
+        <div class="brand-text">
+          <span class="hp">Hizmet <span class="plus">PLUS</span></span>
+          <span class="tagline">Apartman Yönetim Sistemi</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="login-card">
+      <h2>Hoş Geldiniz</h2>
+      <p>Apartman bilgilerinize erişmek için şifrenizi girin.</p>
+
+      <div class="field-group">
+        <label class="field-label">APARTMAN ŞİFRESİ</label>
+        <input class="field-input" type="password" id="panelPass" placeholder="Şifrenizi girin"
+               onkeydown="if(event.key==='Enter')panelLogin()">
+      </div>
+      <button class="login-btn" onclick="panelLogin()">Panele Giriş Yap →</button>
+      <div class="login-err" id="panelErr"></div>
+
+      <div class="login-footer">
+        <div style="margin-top:8px;">📞 0543 541 26 13 &nbsp;|&nbsp; 0543 436 67 42</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PANEL APP -->
+<div id="panelApp">
+  <div class="top-header">
+    <div class="header-brand">
+      <div class="hb-icon">🏢</div>
+      <div class="hb-text">
+        <span class="hp">Hizmet <span class="plus">PLUS</span></span>
+        <span class="apt" id="hdr-apt">Apartman Paneli</span>
+      </div>
+    </div>
+    <div class="header-right">
+      <div class="header-tel">📞 0543 541 26 13 | 0543 436 67 42</div>
+      <button class="exit-btn" onclick="panelLogout()">Çıkış</button>
+    </div>
+  </div>
+
+  <div class="nav-tabs">
+    <div class="ntab active" onclick="showPane('anasayfa',this)">🏠 Genel Durum</div>
+    <div class="ntab" onclick="showPane('borclar',this)">📋 Borç Durumu</div>
+    <div class="ntab" onclick="showPane('finans',this)">💰 Finans</div>
+    <div class="ntab" onclick="showPane('duyurular',this)">📢 Duyurular</div>
+    <div class="ntab" onclick="showPane('bilanco',this)">📊 Aylık Bilanço</div>
+    <div class="ntab" onclick="showPane('kararlar',this)">📝 Karar Defteri</div>
+  </div>
+
+  <div class="panel-content">
+
+    <!-- ANA SAYFA -->
+    <div class="pane active" id="pane-anasayfa">
+      <div id="stat-grid-wrap" class="stat-grid"></div>
+
+      <div class="card">
+        <div class="card-title"><span class="cticon">📋</span> Güncel Borç Durumu <span style="margin-left:auto;font-size:0.75rem;font-weight:400;color:var(--gray-400);">İlk 3 gösteriliyor</span></div>
+        <div class="borc-grid" id="home-borc-grid"></div>
+        <button class="show-more-btn" onclick="showPane('borclar',document.querySelectorAll('.ntab')[1])">Tüm Borç Durumunu Gör →</button>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;">
+        <div class="card">
+          <div class="card-title"><span class="cticon">📈</span> Toplam Gelir</div>
+          <div id="home-gelir" style="font-size:1.8rem;font-weight:800;color:var(--success);"></div>
+          <div style="font-size:0.78rem;color:var(--gray-400);margin-top:4px;">Tüm dönemler</div>
+        </div>
+        <div class="card">
+          <div class="card-title"><span class="cticon">📉</span> Toplam Gider</div>
+          <div id="home-gider" style="font-size:1.8rem;font-weight:800;color:var(--danger);"></div>
+          <div style="font-size:0.78rem;color:var(--gray-400);margin-top:4px;">Tüm dönemler</div>
+        </div>
+      </div>
+
+      <div class="card" id="home-son-duyuru"></div>
+    </div>
+
+    <!-- BORÇLAR -->
+    <div class="pane" id="pane-borclar">
+      <div class="card">
+        <div class="card-title"><span class="cticon">📅</span> Dönem Filtrele</div>
+        <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;">
+          <div>
+            <label style="font-size:0.78rem;font-weight:600;color:var(--gray-600);display:block;margin-bottom:5px;">Ay</label>
+            <select id="pb_ay" style="padding:8px 12px;border:1.5px solid var(--gray-200);border-radius:8px;font-family:'Open Sans',sans-serif;font-size:0.85rem;outline:none;">
+              <option value="">Tümü</option>
+              <option value="1">Ocak</option><option value="2">Şubat</option>
+              <option value="3">Mart</option><option value="4">Nisan</option>
+              <option value="5">Mayıs</option><option value="6">Haziran</option>
+              <option value="7">Temmuz</option><option value="8">Ağustos</option>
+              <option value="9">Eylül</option><option value="10">Ekim</option>
+              <option value="11">Kasım</option><option value="12">Aralık</option>
+            </select>
+          </div>
+          <div>
+            <label style="font-size:0.78rem;font-weight:600;color:var(--gray-600);display:block;margin-bottom:5px;">Yıl</label>
+            <input type="number" id="pb_yil" value="2025" style="padding:8px 12px;border:1.5px solid var(--gray-200);border-radius:8px;font-family:'Open Sans',sans-serif;font-size:0.85rem;outline:none;width:90px;">
+          </div>
+          <button onclick="renderBorclarPane()" style="padding:9px 18px;background:var(--primary);color:#fff;border:none;border-radius:8px;font-family:'Open Sans',sans-serif;font-size:0.85rem;font-weight:700;cursor:pointer;">Göster</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span class="cticon">📋</span> Tüm Ödeme Durumları</div>
+        <div class="borc-grid" id="all-borc-grid"></div>
+      </div>
+    </div>
+
+    <!-- FİNANS -->
+    <div class="pane" id="pane-finans">
+      <div class="card">
+        <div class="card-title"><span class="cticon">📈</span> Gelirler</div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Kalem</th><th>Dönem</th><th>Tutar</th><th>Not</th></tr></thead>
+            <tbody id="p-gelir-tbody"></tbody>
+          </table>
+        </div>
+        <div id="p-gelir-total" style="text-align:right;margin-top:12px;font-weight:700;font-size:0.95rem;color:var(--success);"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span class="cticon">📉</span> Giderler</div>
+        <div id="gider-preview">
+          <!-- İlk 3 -->
+          <div id="gider-list-short"></div>
+          <button class="show-more-btn" id="gider-more-btn" onclick="toggleGiderAll()">Tüm Giderleri Gör →</button>
+        </div>
+        <div id="gider-list-all" style="display:none;"></div>
+        <div id="p-gider-total" style="text-align:right;margin-top:12px;font-weight:700;font-size:0.95rem;color:var(--danger);"></div>
+      </div>
+    </div>
+
+    <!-- DUYURULAR -->
+    <div class="pane" id="pane-duyurular">
+      <div class="card">
+        <div class="card-title"><span class="cticon">📢</span> Tüm Duyurular</div>
+        <div id="p-duyuru-list"></div>
+      </div>
+    </div>
+
+    <!-- BİLANÇO -->
+    <div class="pane" id="pane-bilanco">
+      <div class="card">
+        <div class="card-title"><span class="cticon">📊</span> Aylık Bilançolar</div>
+        <div id="p-bilanco-list"></div>
+      </div>
+    </div>
+
+    <!-- KARARLAR -->
+    <div class="pane" id="pane-kararlar">
+      <div class="card">
+        <div class="card-title"><span class="cticon">📝</span> Karar Defteri</div>
+        <div id="p-karar-list"></div>
+      </div>
+    </div>
+
+  </div><!-- end panel-content -->
+</div><!-- end panelApp -->
+
+<script>
+// ========== CONFIG ==========
+const JSONBIN_API_KEY = '$2a$10$X/IXKVxNpNJvXYc/0HjpdukrkMUrpPA1YBOBK/s0MKutHPeDHk3wi';
+const JSONBIN_BIN_ID  = '69c67949aa77b81da9262bbe';
+const JSONBIN_URL     = `https://api.jsonbin.io/v3/b/${JSONBIN_BIN_ID}`;
+
+// ========== STATE ==========
+let appData = null;
+
+// ========== HELPERS ==========
+const AY_ISIM = ['','Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
+
+// ========== DATA FETCH ==========
+async function fetchData() {
+  try {
+    const r = await fetch(JSONBIN_URL+'/latest', {
+      headers: { 'X-Master-Key': JSONBIN_API_KEY }
+    });
+    if (r.ok) {
+      const j = await r.json();
+      return j.record || null;
+    }
+  } catch(e) { console.log('Veri alınamadı'); }
+  return null;
+}
+
+// ========== LOGIN ==========
+async function panelLogin() {
+  const pass = document.getElementById('panelPass').value;
+  document.getElementById('panelErr').textContent = '';
+  if (!pass) { document.getElementById('panelErr').textContent = 'Şifre boş olamaz!'; return; }
+
+  const data = await fetchData();
+  if (!data) {
+    document.getElementById('panelErr').textContent = 'Sisteme bağlanılamadı. Tekrar deneyin.';
+    return;
+  }
+  const correctPass = data.genel && data.genel.goruntulemeShifresi;
+  if (!correctPass) {
+    document.getElementById('panelErr').textContent = 'Yönetici henüz şifre oluşturmamış.';
+    return;
+  }
+  if (pass !== correctPass) {
+    document.getElementById('panelErr').textContent = 'Şifre hatalı!';
+    return;
+  }
+  appData = data;
+  document.getElementById('loginScreen').style.display = 'none';
+  document.getElementById('panelApp').style.display = 'block';
+  initPanel();
+}
+
+function panelLogout() {
+  appData = null;
+  document.getElementById('panelApp').style.display = 'none';
+  document.getElementById('loginScreen').style.display = 'flex';
+  document.getElementById('panelPass').value = '';
+}
+
+// ========== INIT ==========
+function initPanel() {
+  const g = appData.genel || {};
+  document.getElementById('hdr-apt').textContent = g.apartmanAdi || 'Apartman';
+  renderAnasayfa();
+  renderBorclarPane();
+  renderFinans();
+  renderDuyurular();
+  renderBilanco();
+  renderKararlar();
+  // set default month
+  const now = new Date();
+  document.getElementById('pb_ay').value = now.getMonth()+1;
+  document.getElementById('pb_yil').value = now.getFullYear();
+}
+
+// ========== NAV ==========
+function showPane(name, el) {
+  document.querySelectorAll('.pane').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.ntab').forEach(t => t.classList.remove('active'));
+  document.getElementById('pane-'+name).classList.add('active');
+  el.classList.add('active');
+}
+
+// ========== ANA SAYFA ==========
+function renderAnasayfa() {
+  const daireler = appData.daireler || [];
+  const gelirler = appData.gelirler || [];
+  const giderler = appData.giderler || [];
+  const borclar = appData.borclar || {};
+
+  // Get latest period
+  const now = new Date();
+  const ay = now.getMonth()+1;
+  const yil = now.getFullYear();
+  const key = `${yil}-${ay}`;
+  const borcDonemi = borclar[key] || {};
+
+  let odendi=0, bekliyor=0, gecikti=0;
+  daireler.forEach((d,i) => {
+    const b = borcDonemi[i] || {};
+    if (b.durum==='Ödendi') odendi++;
+    else if (b.durum==='Gecikti') gecikti++;
+    else bekliyor++;
+  });
+
+  document.getElementById('stat-grid-wrap').innerHTML = `
+    <div class="stat-card"><div class="stat-val" style="color:var(--primary);">${daireler.length}</div><div class="stat-lbl">Toplam Daire</div></div>
+    <div class="stat-card"><div class="stat-val" style="color:var(--success);">${odendi}</div><div class="stat-lbl">Ödendi</div></div>
+    <div class="stat-card"><div class="stat-val" style="color:var(--warning);">${bekliyor}</div><div class="stat-lbl">Bekliyor</div></div>
+    <div class="stat-card"><div class="stat-val" style="color:var(--danger);">${gecikti}</div><div class="stat-lbl">Gecikti</div></div>
+  `;
+
+  // İlk 3 daire
+  const first3 = daireler.slice(0,3);
+  document.getElementById('home-borc-grid').innerHTML = first3.map((d,i) => {
+    const b = borcDonemi[i] || {};
+    const durum = b.durum || 'Bekliyor';
+    const cls = durum==='Ödendi'?'odendi':durum==='Gecikti'?'gecikti':'bekliyor';
+    const dc = durum==='Ödendi'?'badge-success':durum==='Gecikti'?'badge-danger':'badge-warning';
+    return `<div class="borc-card ${cls}">
+      <div class="daire">Daire ${d.no}</div>
+      <div class="kisi">${d.kmAd||'-'}</div>
+      <span class="badge ${dc}">${durum}</span>
+    </div>`;
+  }).join('') || '<p class="empty">Daire kaydı yok.</p>';
+
+  // Gelir / Gider
+  const topGelir = gelirler.reduce((a,g)=>a+g.tutar,0);
+  const topGider = giderler.reduce((a,g)=>a+g.tutar,0);
+  document.getElementById('home-gelir').textContent = topGelir.toLocaleString('tr-TR')+'₺';
+  document.getElementById('home-gider').textContent = topGider.toLocaleString('tr-TR')+'₺';
+
+  // Son duyuru
+  const duyurular = appData.duyurular || [];
+  if (duyurular.length) {
+    const d = duyurular[0];
+    document.getElementById('home-son-duyuru').innerHTML = `
+      <div class="card-title"><span class="cticon">📢</span> Son Duyuru</div>
+      <div class="duyuru-item">
+        <div class="duyuru-baslik">${d.baslik}</div>
+        <div class="duyuru-tarih">${d.tarih}</div>
+        <div class="duyuru-metin">${d.metin}</div>
+      </div>
+    `;
+  } else {
+    document.getElementById('home-son-duyuru').innerHTML = '<div class="card-title"><span class="cticon">📢</span> Son Duyuru</div><p class="empty">Duyuru yok.</p>';
+  }
+}
+
+// ========== BORÇLAR ==========
+function renderBorclarPane() {
+  const ay = document.getElementById('pb_ay').value;
+  const yil = document.getElementById('pb_yil').value;
+  const daireler = appData.daireler || [];
+  const borclar = appData.borclar || {};
+
+  const grid = document.getElementById('all-borc-grid');
+  if (!daireler.length) { grid.innerHTML = '<p class="empty">Daire kaydı yok.</p>'; return; }
+
+  // Collect all relevant borclar
+  let borcDonemi = {};
+  if (ay) {
+    borcDonemi = borclar[`${yil}-${ay}`] || {};
+  } else {
+    // Show latest across all months for this year
+    Object.keys(borclar).filter(k => k.startsWith(yil)).forEach(k => {
+      Object.keys(borclar[k]).forEach(i => {
+        borcDonemi[i] = borclar[k][i];
+      });
+    });
+  }
+
+  grid.innerHTML = daireler.map((d,i) => {
+    const b = borcDonemi[i] || {};
+    const durum = b.durum || 'Bekliyor';
+    const toplam = (d.aidat||0)+(d.yakut||0)+(d.demirbas||0);
+    const cls = durum==='Ödendi'?'odendi':durum==='Gecikti'?'gecikti':'bekliyor';
+    const dc = durum==='Ödendi'?'badge-success':durum==='Gecikti'?'badge-danger':'badge-warning';
+    return `<div class="borc-card ${cls}">
+      <div class="daire">Daire ${d.no}</div>
+      <div class="kisi">${d.kmAd||'-'}</div>
+      <div style="font-size:0.8rem;color:var(--gray-500);margin-bottom:6px;">${toplam}₺</div>
+      <span class="badge ${dc}">${durum}</span>
+    </div>`;
+  }).join('');
+}
+
+// ========== FİNANS ==========
+let giderAllShown = false;
+function toggleGiderAll() {
+  giderAllShown = !giderAllShown;
+  document.getElementById('gider-list-short').style.display = giderAllShown ? 'none' : 'block';
+  document.getElementById('gider-list-all').style.display = giderAllShown ? 'block' : 'none';
+  document.getElementById('gider-more-btn').textContent = giderAllShown ? '← Özete Dön' : 'Tüm Giderleri Gör →';
+}
+
+function renderFinans() {
+  const gelirler = appData.gelirler || [];
+  const giderler = appData.giderler || [];
+
+  // Gelirler tablosu
+  const gtbody = document.getElementById('p-gelir-tbody');
+  if (!gelirler.length) {
+    gtbody.innerHTML = '<tr><td colspan="4" class="empty">Gelir kaydı yok.</td></tr>';
+  } else {
+    gtbody.innerHTML = gelirler.map(g => `
+      <tr>
+        <td><strong>${g.ad}</strong></td>
+        <td>${g.donem||'-'}</td>
+        <td style="color:var(--success);font-weight:700;">${g.tutar.toLocaleString('tr-TR')}₺</td>
+        <td style="color:var(--gray-400);font-size:0.8rem;">${g.not||'-'}</td>
+      </tr>
+    `).join('');
+  }
+  const topGelir = gelirler.reduce((a,g)=>a+g.tutar,0);
+  document.getElementById('p-gelir-total').textContent = `Toplam Gelir: ${topGelir.toLocaleString('tr-TR')}₺`;
+
+  // Giderler
+  const giderHtml = g => {
+    const dc = g.durum==='Ödendi'?'badge-success':g.durum==='Gecikti'?'badge-danger':'badge-warning';
+    return `<div class="gider-item">
+      <div class="gider-left">
+        <div class="gider-ad">${g.ad}</div>
+        <div class="gider-meta">${g.donem||''} ${g.not ? '· '+g.not : ''}</div>
+      </div>
+      <div class="gider-right">
+        <span class="badge ${dc}">${g.durum}</span>
+        <div class="gider-tutar">${g.tutar.toLocaleString('tr-TR')}₺</div>
+        ${g.driveLink ? `<a href="${g.driveLink}" target="_blank" class="drive-btn-outline">📄 Fatura</a>` : ''}
+      </div>
+    </div>`;
+  };
+
+  if (!giderler.length) {
+    document.getElementById('gider-list-short').innerHTML = '<p class="empty">Gider kaydı yok.</p>';
+    document.getElementById('gider-list-all').innerHTML = '';
+    document.getElementById('gider-more-btn').style.display = 'none';
+  } else {
+    document.getElementById('gider-list-short').innerHTML = giderler.slice(0,3).map(giderHtml).join('');
+    document.getElementById('gider-list-all').innerHTML = giderler.map(giderHtml).join('');
+    document.getElementById('gider-more-btn').style.display = giderler.length > 3 ? 'block' : 'none';
+  }
+  const topGider = giderler.reduce((a,g)=>a+g.tutar,0);
+  document.getElementById('p-gider-total').textContent = `Toplam Gider: ${topGider.toLocaleString('tr-TR')}₺`;
+}
+
+// ========== DUYURULAR ==========
+function renderDuyurular() {
+  const duyurular = appData.duyurular || [];
+  const el = document.getElementById('p-duyuru-list');
+  if (!duyurular.length) { el.innerHTML = '<p class="empty">Duyuru bulunmuyor.</p>'; return; }
+  el.innerHTML = duyurular.map(d => `
+    <div class="duyuru-item">
+      <div class="duyuru-baslik">${d.baslik}</div>
+      <div class="duyuru-tarih">📅 ${d.tarih}</div>
+      <div class="duyuru-metin">${d.metin}</div>
+    </div>
+  `).join('');
+}
+
+// ========== BİLANÇO ==========
+function renderBilanco() {
+  const bilancolar = appData.bilancolar || [];
+  const el = document.getElementById('p-bilanco-list');
+  if (!bilancolar.length) { el.innerHTML = '<p class="empty">Bilanço belgesi yok.</p>'; return; }
+  el.innerHTML = bilancolar.map(b => `
+    <div class="belge-item">
+      <div class="belge-left">
+        <div class="btitle">📊 ${b.baslik||b.donem}</div>
+        <div class="bmeta">${b.donem} ${b.not ? '· '+b.not : ''}</div>
+      </div>
+      ${b.link ? `<a href="${b.link}" target="_blank" class="drive-btn">📄 Görüntüle</a>` : '<span style="color:var(--gray-300);font-size:0.8rem;">Belge eklenmemiş</span>'}
+    </div>
+  `).join('');
+}
+
+// ========== KARARLAR ==========
+function renderKararlar() {
+  const kararlar = appData.kararlar || [];
+  const el = document.getElementById('p-karar-list');
+  if (!kararlar.length) { el.innerHTML = '<p class="empty">Karar kaydı yok.</p>'; return; }
+  el.innerHTML = kararlar.map(k => `
+    <div class="belge-item">
+      <div class="belge-left">
+        <div class="btitle">📝 ${k.baslik}</div>
+        <div class="bmeta">${k.tarih||''} ${k.ozet ? '· '+k.ozet : ''}</div>
+      </div>
+      ${k.link ? `<a href="${k.link}" target="_blank" class="drive-btn">📄 Belge</a>` : '<span style="color:var(--gray-300);font-size:0.8rem;">Belge eklenmemiş</span>'}
+    </div>
+  `).join('');
+}
+</script>
+</body>
+</html>
